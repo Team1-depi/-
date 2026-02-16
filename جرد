@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الجرد المسائي</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri&family=Cairo:wght@400;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; background-color: #0f172a; color: white; }
+        .font-Amiri { font-family: 'Amiri', serif; }
+        .animate-fadeIn { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // مكون أيقونة بسيط لاستبدال Lucide React في المتصفح
+        const Icon = ({ name, className }) => {
+            useEffect(() => { lucide.createIcons(); }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        const NightlyInventory = () => {
+            const [step, setStep] = useState(0);
+            const [resentmentTab, setResentmentTab] = useState(0);
+            const [fearTab, setFearTab] = useState(0);
+
+            const initialResentment = { target: '', situation: '', delusion: '', affected: [], myPart: '', action: '' };
+            const initialFear = { fearOf: '', root: '', why: '', surrender: '', prayer: '', guidance: '' };
+
+            const [formData, setFormData] = useState({
+                program: { sexuallySober: '', meeting: '', sharedThree: '', receivedThree: '', service: '' },
+                resentments: Array(4).fill().map(() => ({ ...initialResentment })),
+                behavior: { selfish: '', dishonest: '', fearfulGeneral: '' },
+                fears: Array(4).fill().map(() => ({ ...initialFear })),
+                relations: { apologyNeeded: '', apologyToWhom: '', secrets: '', kindness: '', improvement: '' },
+                spirituality: { gratitudes: Array(15).fill('') }
+            });
+
+            const affectedOptions = ['تقدير الذات', 'علاقات اجتماعية', 'علاقات جنسية', 'خوف', 'الأمان العاطفي', 'الأمان المادي', 'الكبرياء'];
+            const fearRoots = ['الرفض', 'الهجر', 'الفشل', 'النجاح', 'الخديعة', 'الجرح', 'الفضيحة', 'الإهانة', 'المسؤولية', 'المجهول', 'الموت', 'التهديد'];
+
+            const updateProgram = (field, value) => setFormData(prev => ({ ...prev, program: { ...prev.program, [field]: value } }));
+            
+            const copyToClipboard = () => {
+                let report = `جرد مسائي - ${new Date().toLocaleDateString('ar-EG')}\n\n`;
+                report += `--- الرصانة ---\nرصين: ${formData.program.sexuallySober}\n\n`;
+                report += `--- الامتنان ---\n${formData.spirituality.gratitudes.filter(g => g).map((g, i) => `${i+1}. ${g}`).join('\n')}`;
+                navigator.clipboard.writeText(report);
+                alert('تم نسخ الجرد بنجاح!');
+            };
+
+            const steps = [
+                {
+                    title: "الافتتاحية",
+                    content: (
+                        <div className="text-center space-y-6 animate-fadeIn">
+                            <h2 className="text-2xl font-bold text-indigo-300">✦ الجرد المسائي ✦</h2>
+                            <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg">
+                                <p className="text-xl font-Amiri leading-loose text-amber-100">
+                                    "اللهم ساعدني أن أراجع يومي بطريقة بنّاءة، بصدق، ومن غير جلد ذات."
+                                </p>
+                            </div>
+                            <p className="text-gray-400">راجع برنامجك، استياءاتك، ومخاوفك بهدوء.</p>
+                        </div>
+                    )
+                },
+                {
+                    title: "البرنامج",
+                    content: (
+                        <div className="space-y-4">
+                            <h3 className="text-xl font-bold text-indigo-300 mb-4">الرصانة والبرنامج</h3>
+                            {Object.keys(formData.program).map((key) => (
+                                <div key={key} className="bg-slate-800 p-4 rounded-lg">
+                                    <label className="block text-gray-200 mb-2">{key === 'sexuallySober' ? 'هل كنت رصيناً اليوم؟' : key}</label>
+                                    <input type="text" className="w-full bg-slate-900 border-slate-700 rounded p-2" 
+                                           value={formData.program[key]} onChange={(e) => updateProgram(key, e.target.value)} />
+                                </div>
+                            ))}
+                        </div>
+                    )
+                }
+            ];
+
+            return (
+                <div className="max-w-md mx-auto p-4 pb-24">
+                    <div className="mb-8">
+                        {steps[step] ? steps[step].content : <div className="text-center">انتهى الجرد، اضغط نسخ بالأسفل</div>}
+                    </div>
+
+                    <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 p-4 flex justify-between items-center max-w-md mx-auto">
+                        <button onClick={() => setStep(s => Math.max(0, s - 1))} className="p-2 bg-slate-700 rounded-full"><Icon name="chevron-right" /></button>
+                        <button onClick={copyToClipboard} className="bg-indigo-600 px-6 py-2 rounded-full font-bold flex items-center gap-2">
+                             نسخ الجرد <Icon name="save" className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => setStep(s => s + 1)} className="p-2 bg-slate-700 rounded-full"><Icon name="chevron-left" /></button>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<NightlyInventory />);
+    </script>
+</body>
+</html>
